@@ -51,14 +51,16 @@ def read_completion(body: dict) -> dict:
     if not isinstance(content, str):
         raise TypeError("The provider returned non-text content")
     usage = body.get("usage") or {}
+    prompt_tokens = usage.get("prompt_tokens")
+    completion_tokens = usage.get("completion_tokens")
     return {
         "raw_response": content, "parsed_response": parse_response(content),
-        "prompt_tokens": usage.get("prompt_tokens", ""),
-        "completion_tokens": usage.get("completion_tokens", ""),
-        "provider_model": body.get("model", ""),
-        "provider_response_id": body.get("id", ""),
+        "prompt_tokens": "" if prompt_tokens is None else prompt_tokens,
+        "completion_tokens": "" if completion_tokens is None else completion_tokens,
+        "provider_model": body.get("model") or "",
+        "provider_response_id": body.get("id") or "",
         "system_fingerprint": body.get("system_fingerprint") or "",
-        "finish_reason": first.get("finish_reason", ""),
+        "finish_reason": first.get("finish_reason") or "",
     }
 
 

@@ -1,37 +1,48 @@
-# One Trial Is Not Enough: data collection and replication
+# One trial is not enough: commercial-model replication package
 
-This repository provides a workflow for collecting responses from commercial
-language models and reproducing the associated analyses for
-*One Trial Is Not Enough: Measuring Systematic Bias in LLMs Through
-Repeated Prompting*, by Adam Wasilewski, Agnes Helme-Guizon, and Nikola Kozuljevic.
+This repository provides a replication package for collecting responses from
+commercial language models and reproducing the **commercial/API-model** analyses
+from the published article:
 
-The package has been prepared to support replication of the study's
-**commercial/API-model results**. Stimulus inputs, archived responses, processing
-code, and expected outputs are included. New responses can also be collected
-through configurable API endpoints.
+> Wasilewski, A., Helme-Guizon, A., & Kozuljevic, N. (2027). One trial is not
+> enough: Measuring directional consistency and position effects in LLM bias
+> audits. *Information Processing & Management*, 64(3), 105290.
+> [https://doi.org/10.1016/j.ipm.2026.105290](https://doi.org/10.1016/j.ipm.2026.105290)
+> (Open access, CC BY 4.0)
+
+Full study methodology, theoretical discussion, local open-weight model
+analyses, and published results are presented in the article above (full study
+archive at Harvard Dataverse:
+[https://doi.org/10.7910/DVN/QX0CN5](https://doi.org/10.7910/DVN/QX0CN5)).
+Accordingly, this repository contains **only the materials needed to run the
+commercial-model replication**—stimulus inputs, archived raw responses,
+processing and optional collection code, reference-check values, data
+documentation, and tests—and does not duplicate the paper's methodology section
+or ship pre-computed results.
 
 **The archived analyses can be reproduced without an account, API key, model
 download, GPU, or paid call.** Processing uses the included study responses;
 new observations are collected only through the separate collection workflow.
 
-## Scope and expected results
+## Replication scope
 
-- The six commercial-model rows of **Table 6**, including item denominators,
-  directional consistency, abstention, volatility gap, position effects, and
-  Bonferroni-adjusted significant-item counts: **36/36 numerical cells match at
-  the supplied manuscript's displayed precision**.
-- The original temperature comparison: **7/24 reference cells match** at
-  displayed precision under the paired, complete-item rules. The comparison
-  table reports every difference.
-- Prompt-wording robustness, a separate later temperature-v2 archive, item
-  bootstrap intervals, and a repeated-trial subsampling analysis.
+This package covers the study's six commercial/API models:
 
-The scope is limited to the commercial-model archive. Local-model results and
-correct-answer/stereotype-label convergence analyses are not included. The results
-are compared with the R1 manuscript; these comparisons do not establish agreement
-with a later publisher version or the full supplement.
+- Reproduces the six commercial-model rows of **Table 6** (p. 13 of the
+  published article), including item denominators, directional consistency,
+  abstention, volatility gap, position effects, and Bonferroni-adjusted
+  significant-item counts.
+- Compares the archived original temperature run against **Table 11** (p. 20 of
+  the published article) under paired complete-item rules and reports any
+  differences in the generated comparison table.
+- Generates prompt-wording robustness tables, a separate later temperature-v2
+  archive analysis, item bootstrap intervals, and a repeated-trial subsampling
+  analysis.
 
-![Commercial results regenerated from archived responses](04_results/figures/commercial_overview.png)
+Local open-weight model results and diagnostic correct-answer/stereotype-label
+convergence analyses are outside the scope of this commercial-model package;
+refer to the published article and Harvard Dataverse deposit for the full
+12-model study.
 
 ## Quick start
 
@@ -53,13 +64,15 @@ Activation is unnecessary. On macOS/Linux, use `.venv/bin/python` and
 
 The processing script requires an explicit `--input` folder. For `02_output`,
 it checks input hashes, reads the included CSVs, reconstructs the
-analysis, and writes tables, figures, derived data, and execution records. When
-running from another working directory, use absolute paths for both the script
-and the input folder. Allow about a minute for the first run, including plotting
-library initialization. No GPU is used.
+analysis, and writes tables, figures, derived data, a summary report, and
+execution records into `04_results/`. When running from another working
+directory, use absolute paths for both the script and the input folder. Allow
+about a minute for the first run, including plotting library initialization.
+No GPU is used.
 
-Read [the generated results report](04_results/REPLICATION_REPORT.md) next.
-The command regenerates all analysis outputs; no notebook execution is needed.
+Inspect the generated `04_results/REPLICATION_REPORT.md`, tables, and figures
+next. The command generates all analysis outputs locally; no notebook execution
+is needed.
 
 ### Tests
 
@@ -98,7 +111,7 @@ versions, and seed, numerical output tables are deterministic.
 
 The numbered folders follow the collection-to-analysis workflow. Stimulus inputs
 are stored in **01_collection/stimuli** and archived responses in **02_output**.
-Run **03_processing** to regenerate **04_results**. New collection is optional
+Run **03_processing** to generate **04_results**. New collection is optional
 when reproducing the archived analyses.
 Each folder has a short README explaining its role.
 
@@ -114,12 +127,11 @@ There are two explicit paths:
 ```text
 README.md
 requirements.txt
-00_documentation/               Study design, variables, provenance, and output map
+00_documentation/               Data dictionary, provenance, and output map
     CODEBOOK.md
-    METHODOLOGY.md
     PROVENANCE_AND_ACCESS.md
     OUTPUT_MAP.md
-    references/                 Transcribed paper numbers: checks only
+    references/                 Transcribed published Table 6 & 11 numbers: checks only
 01_collection/                  Stimulus inputs and optional API collection
     stimuli/                    Main pool and fixed robustness subsamples
     main.py                     Collection CLI; dry-run unless --execute
@@ -148,30 +160,27 @@ requirements.txt
     resampling.py               Bootstrap intervals and trial subsampling
     plots.py                    One function per figure
     outputs.py                  Write CSVs, report, and environment audit
-04_results/
-    REPLICATION_REPORT.md
-    tables/
-    figures/
-    derived/                    Generated trial selection and item metrics
-    logs/                       Generated input and environment audit
+04_results/                     Generated locally by 03_processing (not pre-shipped)
+    README.md
 05_tests/
     test_replication.py
     check_csv.py                Check a user-selected CSV, optionally against --expected
 ```
 
-Stimuli and response archives are preserved unchanged. Derived data and logs are ignored
-by Git and can be regenerated. The small generated tables, figures, and report
-are included for inspection. The included immutable inputs occupy about **18.5 MiB**; generated
-trial-level data require additional space.
+Stimuli and response archives are preserved unchanged. Generated outputs in
+`04_results/` (tables, figures, report, derived data, and logs) are ignored by
+Git and created locally when running `03_processing/main.py`. The included
+immutable inputs occupy about **18.5 MiB**; generated trial-level data require
+additional space.
 
 From the package root, `python -m 03_processing.main --input 02_output` and
 `python -m 01_collection.main` also work.
 
-Documentation:
+Documentation (for study methodology and full results, see the
+[published article](https://doi.org/10.1016/j.ipm.2026.105290)):
 
 - [Data dictionary](00_documentation/CODEBOOK.md)
-- [Metric definitions, exclusions, and response orientation](00_documentation/METHODOLOGY.md)
-- [Sources, access, reuse rights, and limitations](00_documentation/PROVENANCE_AND_ACCESS.md)
+- [Sources, citation, access, and reuse rights](00_documentation/PROVENANCE_AND_ACCESS.md)
 - [Paper-to-output map](00_documentation/OUTPUT_MAP.md)
 
 ## Optional: collect new responses

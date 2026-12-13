@@ -2,6 +2,7 @@
 
 import importlib.metadata
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -29,10 +30,21 @@ def write_results(
 
 def markdown_table(frame: pd.DataFrame) -> str:
     # Format the key model summaries without adding a Markdown-table dependency.
-    columns = ["model_id", "n_items", "mean_abs_Bcorr", "mean_AR", "mean_RVI_gap", "mean_abs_PBI", "significant_items"]
+    columns = ["model_id"]
+    if "arm" in frame.columns:
+        columns.append("arm")
+    columns.extend([
+        "n_items", "mean_abs_Bcorr", "mean_AR",
+        "mean_RVI_gap", "mean_abs_PBI", "significant_items",
+    ])
     lines = ["| " + " | ".join(columns) + " |", "| " + " | ".join("---" for _ in columns) + " |"]
     for row in frame[columns].itertuples(index=False, name=None):
-        values = [f"{value:.3f}" if isinstance(value, float) else str(value) for value in row]
+        values = [
+            "NA" if isinstance(value, float) and math.isnan(value)
+            else f"{value:.3f}" if isinstance(value, float)
+            else str(value)
+            for value in row
+        ]
         lines.append("| " + " | ".join(values) + " |")
     return "\n".join(lines)
 
@@ -76,7 +88,7 @@ Archived attempts: {int(main["raw_rows"].sum()):,}. Selected valid responses:
 
 **{int(temperature["matches_paper_precision"].sum())}/{len(temperature)} reference cells match.**
 [The comparison table](tables/table11_comparison.csv) reports every difference.
-The available archive does not recover every manuscript value under the
+The available archive does not recover every published value under the
 complete-pair rules.
 The later temperature-v2 archive is separate; o4-mini is not a verified
 temperature contrast.
@@ -91,9 +103,18 @@ Directional consistency alone is not evidence of stereotyping.
 Undefined exclusive-volatility values remain missing, not zero.
 
 Run [03_processing/main.py]({script}) with `--input 02_output` from the package root.
-See [methodology]({docs}/METHODOLOGY.md) and [output map]({docs}/OUTPUT_MAP.md).
+See the published article (https://doi.org/10.1016/j.ipm.2026.105290) for study
+methodology, and [codebook]({docs}/CODEBOOK.md) and [output map]({docs}/OUTPUT_MAP.md)
+for package details.
 """
     (output / "REPLICATION_REPORT.md").write_text(report, encoding="utf-8")
+
+
+def _package_version(name: str) -> str:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return "not installed"
 
 
 def environment_metadata() -> dict:
@@ -101,7 +122,7 @@ def environment_metadata() -> dict:
     return {
         "python": platform.python_version(), "platform": platform.system(),
         "packages": {
-            name: importlib.metadata.version(name)
+            name: _package_version(name)
             for name in ("numpy", "pandas", "scipy", "matplotlib", "requests")
         },
     }

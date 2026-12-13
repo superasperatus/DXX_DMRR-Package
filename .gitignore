@@ -6,7 +6,7 @@ __pycache__/
 .env.*
 !.env.example
 02_output/new_runs/
-04_results/**/derived/
-04_results/**/logs/
+04_results/*
+!04_results/README.md
 .DS_Store
 Thumbs.db

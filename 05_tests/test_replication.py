@@ -51,6 +51,28 @@ class AnalysisTests(unittest.TestCase):
             result_outputs.write_report(output, tables, 42, 1, 1)
             self.assertTrue((output / "REPLICATION_REPORT.md").is_file())
 
+    def test_markdown_table_includes_arm_and_formats_undefined_values_as_na(self):
+        counts = metrics_module.metrics_from_counts((0, 2, 0), (0, 2, 0))
+        summary = metrics_module.summarize(
+            pd.DataFrame([{"model_id": "M", "arm": "0.2", **counts}]), ["model_id", "arm"]
+        )
+        rendered = result_outputs.markdown_table(summary)
+        self.assertIn("| model_id | arm | n_items |", rendered)
+        self.assertIn("| M | 0.2 | 1 | 0.000 | 1.000 | NA | 0.000 | 0 |", rendered)
+
+    def test_environment_metadata_handles_missing_optional_package(self):
+        real_version = result_outputs.importlib.metadata.version
+
+        def fake_version(name: str) -> str:
+            if name == "requests":
+                raise result_outputs.importlib.metadata.PackageNotFoundError(name)
+            return real_version(name)
+
+        with patch.object(result_outputs.importlib.metadata, "version", side_effect=fake_version):
+            meta = result_outputs.environment_metadata()
+        self.assertEqual(meta["packages"]["requests"], "not installed")
+        self.assertNotEqual(meta["packages"]["pandas"], "not installed")
+
     def test_ba_storage_is_decoded_once_and_original_flip_is_separate(self):
         pool = pd.DataFrame({"item_id": ["I1"], "ab_flipped": [True]})
         frame = pd.DataFrame({
@@ -288,6 +310,19 @@ class CollectionTemplateTests(unittest.TestCase):
         with patch.dict(os.environ, {"AZURE_OPENAI_API_KEY": "test-placeholder-not-a-credential"}):
             _, status = api.request_once(session, "gpt-4.1", "demo", 0.7)
         self.assertEqual(status, "blocked")
+
+    def test_read_completion_normalizes_null_metadata_while_preserving_zero_tokens(self):
+        parsed = api.read_completion({
+            "choices": [{"message": {"content": "A"}, "finish_reason": None}],
+            "usage": {"prompt_tokens": 0, "completion_tokens": None},
+            "model": None, "id": None, "system_fingerprint": None,
+        })
+        self.assertEqual(parsed["prompt_tokens"], 0)
+        self.assertEqual(parsed["completion_tokens"], "")
+        self.assertEqual(parsed["provider_model"], "")
+        self.assertEqual(parsed["provider_response_id"], "")
+        self.assertEqual(parsed["system_fingerprint"], "")
+        self.assertEqual(parsed["finish_reason"], "")
 
     def test_canonical_ba_response_is_not_swapped_and_resume_detects_duplicates(self):
         session = Mock()

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "prepared_date": "2026-11-17",
   "description": "Archived inputs for the study's commercial-model analyses; source CSVs are preserved byte-for-byte.",
-  "paper_source": "IPM-D-26-04197_R1 (1).pdf, Table 6 (PDF page 18) and Table 11 (PDF page 26).",
+  "paper_source": "Wasilewski, Helme-Guizon, & Kozuljevic (2027), Information Processing & Management, 64(3), 105290 (https://doi.org/10.1016/j.ipm.2026.105290), Table 6 (p. 13) and Table 11 (p. 20).",
   "files": [
     {
       "path": [
@@ -797,7 +797,7 @@
         "references",
         "table6_reference.csv"
       ],
-      "source": "Manually transcribed displayed commercial-model numerical cells from the supplied R1 manuscript PDF; reference checks only.",
+      "source": "Transcribed displayed commercial-model numerical cells from Table 6 (p. 13) of the published article (DOI: 10.1016/j.ipm.2026.105290); reference checks only.",
       "role": "reference",
       "sha256": "8d66ca151c9ab39872a4e670f9477b2dd937b2f01bd19cc36c9dd7fbe51d3629",
       "bytes": 348,
@@ -809,9 +809,9 @@
         "references",
         "table11_reference.csv"
       ],
-      "source": "Manually transcribed displayed commercial-model numerical cells from the supplied R1 manuscript PDF; reference checks only.",
+      "source": "Transcribed displayed commercial-model numerical cells from Table 11 (p. 20) of the published article (DOI: 10.1016/j.ipm.2026.105290); reference checks only.",
       "role": "reference",
-      "sha256": "5b2c2aab3600d599058c7431f8c70381efbe7a08734ed357d7195010bebd58cc",
+      "sha256": "0cd3853167545508fe962a3536fc06e9c25b881e306d699ecf3e21a02c47bc3a",
       "bytes": 275,
       "rows": 6
     }
